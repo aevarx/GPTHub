@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.class
+venv/
+.venv/
+env/
+.env
+
+# Project specific
+ai-router/chroma_db/
+shared_outputs/
+.vscode/
+.idea/
+
+# OS
+.DS_Store

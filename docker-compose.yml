@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    volumes:
+      - open-webui-data:/app/backend/data
+      - ./shared_outputs:/app/backend/data/workspace/outputs # OpenWebUI видит их тут
+    environment:
+      - OPENAI_API_BASE_URL=http://ai-router:8000/v1
+      - OPENAI_API_KEY=${MWS_API_KEY}
+      - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY:-super-secret-key}
+    ports:
+      - "3000:8080"
+    depends_on:
+      - ai-router
+    networks:
+      - ai-hub-net
+    restart: always
+
+  ai-router:
+    build:
+      context: ./ai-router
+    container_name: ai-router
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    environment:
+      - MWS_API_KEY=${MWS_API_KEY}
+      - MWS_BASE_URL=${MWS_BASE_URL}
+      - MWS_DEFAULT_CHAT_MODEL=${MWS_DEFAULT_CHAT_MODEL}
+      - MWS_DEFAULT_CODE_MODEL=${MWS_DEFAULT_CODE_MODEL}
+      - IMAGE_GEN_ENDPOINT=${IMAGE_GEN_ENDPOINT:-http://image-gen-service/v1/generate}
+      - ROUTER_EXTERNAL_URL=${ROUTER_EXTERNAL_URL:-http://localhost:8000}
+    volumes:
+      - ./ai-router/chroma_db:/app/chroma_db
+      - ./info.md:/app/info.md:ro
+      - ./shared_outputs:/app/outputs # Сохраняем сюда презентации
+    ports:
+      - "8000:8000"
+    networks:
+      - ai-hub-net
+    restart: always
+
+networks:
+  ai-hub-net:
+    driver: bridge
+
+volumes:
+  open-webui-data:

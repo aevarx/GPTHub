@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+httpx
+python-multipart
+pydantic
+pydantic-settings
+python-dotenv
+chromadb>=0.5.0
+langchain-text-splitters>=0.2.0
+pypdf>=4.0.0
+pandas>=2.0.0
+# openai-whisper (removed for API-based ASR)
+beautifulsoup4
+python-pptx
